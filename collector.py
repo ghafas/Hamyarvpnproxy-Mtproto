@@ -121,6 +121,16 @@ def test_web_proxy(p):
     start=time.perf_counter(); s=None
     try:
         s=socket.create_connection((p["server"],p["port"]),timeout=4)
+        if p["type"]=="webproxy":
+            host=p["server"].split("/",1)[0]
+            s=ssl.create_default_context().wrap_socket(s,server_hostname=host)
+            s.settimeout(4)
+            s.sendall(("GET / HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\n\r\n").encode())
+            response=s.recv(1024)
+            if not response.startswith(b"HTTP/"): raise OSError("WEB_TLS_HTTP_FAILED")
+            match=re.search(rb"HTTP/\d(?:\.\d)?\s+(\d{3})",response)
+            status=int(match.group(1)) if match else 0
+            return {"web_ok":0<status<500,"web_rtt_ms":round((time.perf_counter()-start)*1000,1),"web_error":None if 0<status<500 else "HTTP_ERROR","web_test":"TLS+HTTP reachability only; secret/bridge not verified"}
         if p["type"]=="https": s=ssl.create_default_context().wrap_socket(s,server_hostname=p["server"])
         if p["type"] in ("socks5","socks4"):
             if p["type"]=="socks5":
