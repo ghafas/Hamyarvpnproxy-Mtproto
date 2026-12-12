@@ -1,0 +1,51 @@
+name: Iran regional probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: iran-pages
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: [self-hosted, linux, x64, iran-probe]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Probe from Iran
+        env:
+          HAMYAR_PROBE_NAME: Iran
+        run: python probe_agent.py
+      - name: Save Iran probe results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/probes/iran.json
+          git commit -m "chore: update Iran regional probe"
+          git push
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: probe
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ./site-artifact
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
