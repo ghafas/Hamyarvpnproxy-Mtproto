@@ -313,7 +313,7 @@ def write_subscriptions(proxies, web_proxies):
     stable=sorted(mt,key=lambda p:(-(p.get("uptime_30d") or 0),p.get("mtproto_rtt_ms") or 10**9))
     fast_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in fast[:30]]
     stable_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in stable[:30]]
-    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"socks5.txt":socks5_links,"http.txt":http_links,"socks4.txt":socks4_links,"all.txt":mt_links+web,"top.txt":mt_links[:10],"fast.txt":fast_links,"stable.txt":stable_links}
+    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"socks5.txt":socks5_links,"http.txt":http_links,"socks4.txt":socks4_links,"all.txt":mt_links+web+socks5_links,"top.txt":mt_links[:10],"fast.txt":fast_links,"stable.txt":stable_links}
     country_dir=sub_dir/"countries"; country_dir.mkdir(exist_ok=True)
     for code in sorted({p.get("country_code") for p in mt if p.get("country_code")}):
         rows=[p for p in mt if p.get("country_code")==code]
