@@ -1,4 +1,7 @@
 https://t.me/webproxy?server=vip1.chitoz2.ir&secret=f4cc1743a56287de4dc86879c22b464d
 https://t.me/webproxy?server=jrl.firemedia.digital&secret=ccee2a2fe4ec40f3cd4b2c1eeb063d53
 https://t.me/webproxy?server=web.surfvpn.app&secret=dd05b342dcb709535a19824bfd67995ed3
+https://t.me/webproxy?server=1.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
+https://t.me/webproxy?server=3.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
+https://t.me/webproxy?server=2.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
 https://t.me/webproxy?server=handmadeisf.ir&secret=7ddae5ef563e37c0c7e23c0b3300f287
