@@ -212,7 +212,7 @@ def check_sites():
 
 def write_subscriptions(proxies, web_proxies):
     """Publish plain-text Telegram import lists; only verified entries are included."""
-    sub_dir=OUT/"sub"; sub_dir.mkdir(parents=True,exist_ok=True)
+    sub_dir=ROOT/"sub"; sub_dir.mkdir(parents=True,exist_ok=True)
     mt=[p for p in proxies if p.get("mtproto_ok") and p.get("server") and p.get("secret")]
     mt.sort(key=lambda p:(-(p.get("uptime_7d") or 0),p.get("mtproto_rtt_ms") if p.get("mtproto_rtt_ms") is not None else 10**9))
     mt_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in mt]
