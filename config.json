@@ -8,7 +8,12 @@
     "ProxyDaemi",
     "TelMTProto",
     "TProxyRU",
-    "ProxyMTProto_tel"
+    "ProxyMTProto_tel",
+    "P500Y",
+    "P1000Y",
+    "irproxy",
+    "drproxy_channel",
+    "proxym"
   ],
   "telegram_messages_per_channel": 30,
   "connect_timeout_seconds": 4,
