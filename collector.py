@@ -140,7 +140,7 @@ def collect_public_proxy_sources():
                 found.setdefault(key,{**p,"id":key,"sources":[]})
                 if name not in found[key]["sources"]: found[key]["sources"].append(name)
                 count+=1
-                if count>=1500: break
+                if count>=250: break
             print(f"[SOURCE] {name}/{protocol}: {count} candidates")
         except (requests.RequestException,ValueError) as exc:
             print(f"[WARN] proxy source {name}/{protocol}: {type(exc).__name__}")
