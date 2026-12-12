@@ -1,6 +1,82 @@
 {
-  "generated_at": null,
-  "test_location": "Not tested yet",
-  "note": "Waiting for the first scheduled collector run.",
-  "sites": []
+  "generated_at": "2026-12-12T20:09:12.353800+00:00",
+  "test_location": "GitHub-hosted runner (region varies; not Iran)",
+  "note": "Direct Runner-to-site checks only; unrelated to MTProto proxy quality.",
+  "sites": [
+    {
+      "name": "بانک ملی",
+      "url": "https://bmi.ir/",
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "SSLError"
+    },
+    {
+      "name": "بانک ملت",
+      "url": "https://bankmellat.ir/",
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
+    },
+    {
+      "name": "بانک تجارت",
+      "url": "https://tejaratbank.ir/",
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ReadTimeout"
+    },
+    {
+      "name": "بانک صادرات",
+      "url": "https://bsi.ir/",
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
+    },
+    {
+      "name": "بانک پاسارگاد",
+      "url": "https://bpi.ir/",
+      "ok": true,
+      "status_code": 200,
+      "latency_ms": 1321
+    },
+    {
+      "name": "ایرانسل",
+      "url": "https://irancell.ir/",
+      "ok": true,
+      "status_code": 200,
+      "latency_ms": 1518
+    },
+    {
+      "name": "همراه اول",
+      "url": "https://mci.ir/",
+      "ok": true,
+      "status_code": 200,
+      "latency_ms": 2174
+    },
+    {
+      "name": "مخابرات ایران",
+      "url": "https://tci.ir/",
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
+    },
+    {
+      "name": "دانلودسنتر سافت۹۸",
+      "url": "https://soft98.ir/",
+      "ok": true,
+      "status_code": 200,
+      "latency_ms": 1613
+    },
+    {
+      "name": "دانلودها",
+      "url": "https://downloadha.com/",
+      "ok": true,
+      "status_code": 200,
+      "latency_ms": 1340
+    }
+  ]
 }
