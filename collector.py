@@ -83,6 +83,15 @@ def collect():
         time.sleep(.2)
     return list(mt.values()),list(web.values()),stats
 
+def tcp_check(p):
+    start=time.perf_counter()
+    try:
+        with socket.create_connection((p["server"],p["port"]),timeout=CONFIG["connect_timeout_seconds"]):
+            pass
+        return {"tcp_ok":True,"latency_ms":round((time.perf_counter()-start)*1000)}
+    except (OSError,TimeoutError):
+        return {"tcp_ok":False,"latency_ms":None}
+
 def verify_mtproto(p):
     url=f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={p["secret"]}'
     try:
@@ -178,6 +187,8 @@ def main():
     now=datetime.now(timezone.utc); stamp=now.isoformat()
     proxies,web_proxies,channels=collect()
     workers=max(1,min(int(CONFIG["max_workers"]),30))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        for p,c in zip(proxies,pool.map(tcp_check,proxies)): p.update(c)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         for p,c in zip(proxies,pool.map(verify_mtproto,proxies)): p.update(c)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
