@@ -22,14 +22,16 @@ for p in payload.get("proxies",[]):
     except Exception as exc:
         out["proxy_checks"].append({"id":p.get("id"),"mtproto_ok":False,"rtt_ms":None,"dc":None,"error":type(exc).__name__})
 # Test public HTTP/SOCKS candidates from the Iran runner using real protocol negotiation
-for proxy in payload.get("web_proxies",[]):
-    if proxy.get("type") not in ("http","https","socks4","socks5"): continue
-    result=test_web_proxy(proxy)
-    out["generic_proxy_checks"].append({"id":proxy.get("id"),"type":proxy.get("type"),
-        "server":proxy.get("server"),"port":proxy.get("port"),"country":proxy.get("country"),
-        "country_code":proxy.get("country_code"),"sources":proxy.get("sources",[]),
-        "web_ok":bool(result.get("web_ok")),"rtt_ms":result.get("web_rtt_ms"),
-        "error":result.get("web_error")})
+generic_candidates=[x for x in payload.get("web_proxies",[]) if x.get("type") in ("http","https","socks4","socks5")]
+def iran_check(proxy):
+    return proxy,test_web_proxy(proxy)
+with concurrent.futures.ThreadPoolExecutor(max_workers=30) as pool:
+    for proxy,result in pool.map(iran_check,generic_candidates):
+        out["generic_proxy_checks"].append({"id":proxy.get("id"),"type":proxy.get("type"),
+            "server":proxy.get("server"),"port":proxy.get("port"),"country":proxy.get("country"),
+            "country_code":proxy.get("country_code"),"sources":proxy.get("sources",[]),
+            "web_ok":bool(result.get("web_ok")),"rtt_ms":result.get("web_rtt_ms"),
+            "error":result.get("web_error")})
 # Telegram supports a share link for SOCKS5, not for HTTP or SOCKS4.
 from urllib.parse import quote
 socks5_links=[]
