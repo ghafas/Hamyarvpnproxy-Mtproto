@@ -1,1 +1,2 @@
 requests>=2.31,<3
+git+https://github.com/alimghmi/mtproxychecker.git@80224c93c47242575107c83eb603d675e49226e8
