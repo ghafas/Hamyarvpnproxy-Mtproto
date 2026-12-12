@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Collect public MTProto proxies, verify Telegram resPQ, and geolocate endpoints."""
+"""Collect and monitor public Telegram MTProto and Web/SOCKS proxies."""
 from __future__ import annotations
-import concurrent.futures, hashlib, html, ipaddress, json, re, socket, time
+import concurrent.futures, hashlib, html, ipaddress, json, re, socket, ssl, time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse, quote
@@ -12,10 +12,15 @@ ROOT=Path(__file__).resolve().parent
 CONFIG=json.loads((ROOT/"config.json").read_text(encoding="utf-8"))
 OUT=ROOT/"data"; OUT.mkdir(exist_ok=True)
 SESSION=requests.Session()
-SESSION.headers.update({"User-Agent":"Mozilla/5.0 (compatible; HamyarMTProtoMonitor/3.0)"})
+SESSION.headers.update({"User-Agent":"Mozilla/5.0 (compatible; HamyarMTProtoMonitor/4.0)"})
+TG_PATTERN=re.compile(r'(?:tg://(?:proxy|socks)\?[^\s"\'<>]+|https://t\.me/(?:proxy|socks)\?[^\s"\'<>]+)',re.I)
+URI_PATTERN=re.compile(r'(?:(?:socks5|socks4|https?)://[^\s"\'<>]+)',re.I)
 
-def parse_proxy(raw:str):
-    raw=html.unescape(unquote(raw)).replace("&amp;","&").rstrip(").,;]}'\"")
+def clean_url(raw):
+    return html.unescape(unquote(raw)).replace("&amp;","&").rstrip(").,;]}'\"")
+
+def parse_mtproto(raw):
+    raw=clean_url(raw)
     if not (raw.startswith("tg://proxy?") or raw.startswith("https://t.me/proxy?")): return None
     q=parse_qs(urlparse(raw).query)
     server=(q.get("server") or [""])[0].strip(); secret=(q.get("secret") or [""])[0]
@@ -24,30 +29,61 @@ def parse_proxy(raw:str):
     if not server or not 1<=port<=65535 or not re.fullmatch(r"[0-9a-fA-F]{32,}",secret or "") or len(secret)%2: return None
     return {"server":server,"port":port,"secret":secret.lower()}
 
-def proxy_id(p):
-    raw=f'{p["server"].lower()}:{p["port"]}:{p["secret"]}'.encode()
-    return hashlib.sha256(raw).hexdigest()[:20]
+def parse_web(raw):
+    raw=clean_url(raw)
+    if raw.startswith(("tg://socks?","https://t.me/socks?")):
+        q=parse_qs(urlparse(raw).query)
+        host=(q.get("server") or [""])[0].strip()
+        try: port=int((q.get("port") or [""])[0])
+        except (TypeError,ValueError): return None
+        user=(q.get("user") or [""])[0]; password=(q.get("pass") or [""])[0]
+        if not host or not 1<=port<=65535: return None
+        return {"type":"socks5","server":host,"port":port,"username":user,"password":password,"source_format":"telegram_socks"}
+    try: u=urlparse(raw)
+    except ValueError: return None
+    scheme=u.scheme.lower()
+    if scheme not in ("http","https","socks5","socks4") or not u.hostname or not u.port: return None
+    if not 1<=u.port<=65535: return None
+    return {"type":scheme,"server":u.hostname,"port":u.port,"username":unquote(u.username or ""),
+            "password":unquote(u.password or ""),"source_format":"uri"}
+
+def make_id(item):
+    raw="|".join(str(item.get(k,"")) for k in ("type","server","port","username","password")).lower()
+    return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
 def collect():
-    found={}; stats=[]
-    pattern=re.compile(r'(?:tg://proxy\?[^\s"\'<>]+|https://t\.me/proxy\?[^\s"\'<>]+)',re.I)
+    mt={}; web={}; stats=[]
     for channel in CONFIG["telegram_channels"]:
-        count=0
+        mt_count=0; web_count=0
         try:
             r=SESSION.get(f"https://t.me/s/{channel}",timeout=18); r.raise_for_status()
-            for match in pattern.findall(r.text):
-                p=parse_proxy(match)
-                if not p: continue
-                k=proxy_id(p)
-                if k not in found: found[k]={**p,"id":k,"sources":[channel]}
-                elif channel not in found[k]["sources"]: found[k]["sources"].append(channel)
-                count+=1
+            body=r.text
+            for raw in TG_PATTERN.findall(body):
+                if "/socks?" in raw or raw.startswith("tg://socks?"):
+                    p=parse_web(raw)
+                    if p:
+                        k=make_id(p); web.setdefault(k,{**p,"id":k,"sources":[]})
+                        if channel not in web[k]["sources"]: web[k]["sources"].append(channel)
+                        web_count+=1
+                else:
+                    p=parse_mtproto(raw)
+                    if p:
+                        k=hashlib.sha256(f'{p["server"].lower()}:{p["port"]}:{p["secret"]}'.encode()).hexdigest()[:20]
+                        mt.setdefault(k,{**p,"id":k,"sources":[]})
+                        if channel not in mt[k]["sources"]: mt[k]["sources"].append(channel)
+                        mt_count+=1
+            for raw in URI_PATTERN.findall(body):
+                p=parse_web(raw)
+                if p:
+                    k=make_id(p); web.setdefault(k,{**p,"id":k,"sources":[]})
+                    if channel not in web[k]["sources"]: web[k]["sources"].append(channel)
+                    web_count+=1
         except requests.RequestException as exc: print(f"[WARN] @{channel}: {type(exc).__name__}")
-        stats.append({"channel":channel,"found":count}); time.sleep(.25)
-    return list(found.values()),stats
+        stats.append({"channel":channel,"mtproto_found":mt_count,"web_found":web_count})
+        time.sleep(.2)
+    return list(mt.values()),list(web.values()),stats
 
 def verify_mtproto(p):
-    """Perform obfuscated2/FakeTLS handshake and validate Telegram resPQ nonce."""
     url=f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={p["secret"]}'
     try:
         result=check_proxy(url,CheckOptions(connect_timeout=3.0,response_timeout=3.0))
@@ -57,37 +93,73 @@ def verify_mtproto(p):
     except Exception as exc:
         return {"mtproto_ok":False,"mtproto_rtt_ms":None,"mtproto_mode":None,"mtproto_dc":None,"mtproto_error":type(exc).__name__}
 
-def resolve_ip(host):
+def test_web_proxy(p):
+    start=time.perf_counter(); s=None
     try:
-        ipaddress.ip_address(host); return host
+        s=socket.create_connection((p["server"],p["port"]),timeout=4)
+        if p["type"]=="https": s=ssl.create_default_context().wrap_socket(s,server_hostname=p["server"])
+        if p["type"] in ("socks5","socks4"):
+            if p["type"]=="socks5":
+                methods=b"\x00\x02" if p.get("username") or p.get("password") else b"\x00"
+                s.sendall(b"\x05"+bytes([len(methods)])+methods); ans=s.recv(2)
+                if len(ans)!=2 or ans[0]!=5 or ans[1]==255: raise OSError("SOCKS5_AUTH_METHOD_FAILED")
+                if ans[1]==2:
+                    u=p.get("username","").encode(); pw=p.get("password","").encode()
+                    if len(u)>255 or len(pw)>255: raise OSError("SOCKS5_CREDENTIAL_TOO_LONG")
+                    s.sendall(b"\x01"+bytes([len(u)])+u+bytes([len(pw)])+pw)
+                    auth=s.recv(2)
+                    if len(auth)!=2 or auth[1]!=0: raise OSError("SOCKS5_AUTH_FAILED")
+                s.sendall(b"\x05\x01\x00\x03\x0fapi.telegram.org\x01\xbb")
+                reply=s.recv(4)
+                if len(reply)!=4 or reply[1]!=0: raise OSError("SOCKS5_CONNECT_FAILED")
+            else:
+                user=p.get("username","").encode(); pw=p.get("password","").encode()
+                if user or pw: raise OSError("SOCKS4_AUTH_NOT_SUPPORTED")
+                s.sendall(b"\x04\x01\x01\xbb\x00\x00\x00\x01\x00api.telegram.org\x00")
+                reply=s.recv(8)
+                if len(reply)!=8 or reply[1]!=0x5a: raise OSError("SOCKS4_CONNECT_FAILED")
+        else:
+            auth=""
+            if p.get("username") or p.get("password"):
+                import base64
+                auth="Proxy-Authorization: Basic "+base64.b64encode((p.get("username","")+":"+p.get("password","")).encode()).decode()+"\r\n"
+            s.sendall(("CONNECT api.telegram.org:443 HTTP/1.1\r\nHost: api.telegram.org:443\r\n"+auth+"Connection: close\r\n\r\n").encode())
+            response=s.recv(1024)
+            if not re.search(rb"HTTP/\d(?:\.\d)?\s+(?:200|407)\b",response):
+                raise OSError("HTTP_CONNECT_REJECTED")
+            if b" 407 " in response: raise OSError("HTTP_PROXY_AUTH_REQUIRED")
+        return {"web_ok":True,"web_rtt_ms":round((time.perf_counter()-start)*1000,1),"web_error":None}
+    except Exception as exc:
+        return {"web_ok":False,"web_rtt_ms":None,"web_error":str(exc)[:80] if isinstance(exc,OSError) else type(exc).__name__}
+    finally:
+        try:
+            if s: s.close()
+        except Exception: pass
+
+def resolve_ip(host):
+    try: ipaddress.ip_address(host); return host
     except ValueError: pass
     try: return socket.gethostbyname(host)
     except OSError: return None
 
-def geolocate(proxies):
-    ip_by_id={p["id"]:resolve_ip(p["server"]) for p in proxies}
-    unique=list(dict.fromkeys(ip for ip in ip_by_id.values() if ip))
-    geo={}
-    # ip-api batch endpoint accepts up to 100 IPs per request.
+def geolocate(groups):
+    all_items=[p for group in groups for p in group]
+    ip_by_id={p["id"]:resolve_ip(p["server"]) for p in all_items}
+    unique=list(dict.fromkeys(ip for ip in ip_by_id.values() if ip)); geo={}
     for start in range(0,len(unique),100):
         batch=unique[start:start+100]
         try:
             r=SESSION.post("http://ip-api.com/batch?fields=status,message,query,country,countryCode,hosting,proxy,mobile",
-                           json=[{"query":ip} for ip in batch],timeout=18)
-            r.raise_for_status()
+                json=[{"query":ip} for ip in batch],timeout=18); r.raise_for_status()
             for item in r.json():
                 if item.get("status")=="success":
                     geo[item["query"]]={"country":item.get("country"),"country_code":item.get("countryCode"),
                         "hosting":item.get("hosting"),"proxy_network":item.get("proxy"),"mobile_network":item.get("mobile")}
         except (requests.RequestException,ValueError) as exc: print(f"[WARN] geolocation: {type(exc).__name__}")
-    for p in proxies:
-        ip=ip_by_id.get(p["id"]); details=geo.get(ip,{})
-        p["resolved_ip"]=ip
-        p["country"]=details.get("country","نامشخص")
-        p["country_code"]=details.get("country_code")
-        p["hosting_network"]=details.get("hosting")
-        p["proxy_network"]=details.get("proxy_network")
-        p["mobile_network"]=details.get("mobile_network")
+    for p in all_items:
+        ip=ip_by_id.get(p["id"]); d=geo.get(ip,{})
+        p.update({"resolved_ip":ip,"country":d.get("country","نامشخص"),"country_code":d.get("country_code"),
+                  "hosting_network":d.get("hosting"),"proxy_network":d.get("proxy_network"),"mobile_network":d.get("mobile_network")})
     return len(geo)
 
 def check_sites():
@@ -104,48 +176,41 @@ def check_sites():
 
 def main():
     now=datetime.now(timezone.utc); stamp=now.isoformat()
-    proxies,channels=collect()
+    proxies,web_proxies,channels=collect()
     workers=max(1,min(int(CONFIG["max_workers"]),30))
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        tcp=list(pool.map(lambda p: tcp_check(p),proxies))
-    for p,c in zip(proxies,tcp): p.update(c)
+        for p,c in zip(proxies,pool.map(verify_mtproto,proxies)): p.update(c)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        checks=list(pool.map(verify_mtproto,proxies))
-    for p,c in zip(proxies,checks): p.update(c)
-    geo_count=geolocate(proxies)
+        for p,c in zip(web_proxies,pool.map(test_web_proxy,web_proxies)): p.update(c)
+    geo_count=geolocate((proxies,web_proxies))
     history_path=OUT/"history.json"
     try: history=json.loads(history_path.read_text(encoding="utf-8"))
-    except (OSError,ValueError): history={"proxies":{}}
-    hist=history.setdefault("proxies",{}); cutoff=now-timedelta(days=7)
-    for p in proxies:
-        k=p["id"]; entry=hist.setdefault(k,{"points":[],"first_seen":stamp})
-        points=entry.setdefault("points",[])
-        points.append({"at":stamp,"ok":p["mtproto_ok"],"rtt_ms":p["mtproto_rtt_ms"]})
-        entry["points"]=[x for x in points if datetime.fromisoformat(x["at"])>=cutoff]
-        points=entry["points"]; good=sum(1 for x in points if x["ok"])
-        p["uptime_7d"]=round(good/len(points)*100,1) if points else (100.0 if p["mtproto_ok"] else 0.0)
-        p["checks_7d"]=len(points); p["first_seen"]=entry["first_seen"]
-    for k in list(hist):
-        hist[k]["points"]=[x for x in hist[k].get("points",[]) if datetime.fromisoformat(x["at"])>=cutoff]
-        if not hist[k]["points"]: del hist[k]
+    except (OSError,ValueError): history={"proxies":{},"web_proxies":{}}
+    cutoff=now-timedelta(days=7)
+    for group_name,group,ok_key,rtt_key in (("proxies",proxies,"mtproto_ok","mtproto_rtt_ms"),("web_proxies",web_proxies,"web_ok","web_rtt_ms")):
+        hist=history.setdefault(group_name,{})
+        for p in group:
+            entry=hist.setdefault(p["id"],{"points":[],"first_seen":stamp})
+            points=entry.setdefault("points",[]); points.append({"at":stamp,"ok":bool(p.get(ok_key)),"rtt_ms":p.get(rtt_key)})
+            entry["points"]=[x for x in points if datetime.fromisoformat(x["at"])>=cutoff]
+            points=entry["points"]; p["uptime_7d"]=round(sum(1 for x in points if x["ok"])/len(points)*100,1) if points else (100.0 if p.get(ok_key) else 0.0)
+            p["checks_7d"]=len(points); p["first_seen"]=entry["first_seen"]
+        for k in list(hist):
+            hist[k]["points"]=[x for x in hist[k].get("points",[]) if datetime.fromisoformat(x["at"])>=cutoff]
+            if not hist[k]["points"]: del hist[k]
     proxies.sort(key=lambda p:(not p["mtproto_ok"],-(p["uptime_7d"]),p["mtproto_rtt_ms"] if p["mtproto_rtt_ms"] is not None else 10**9))
+    web_proxies.sort(key=lambda p:(not p["web_ok"],-(p["uptime_7d"]),p["web_rtt_ms"] if p["web_rtt_ms"] is not None else 10**9))
     sites=check_sites()
     payload={"generated_at":stamp,"test_location":"GitHub-hosted runner (region varies; not Iran)",
-      "total":len(proxies),"tcp_alive":sum(bool(p["tcp_ok"]) for p in proxies),
-      "mtproto_alive":sum(bool(p["mtproto_ok"]) for p in proxies),"countries":len({p["country_code"] for p in proxies if p.get("country_code")}),
-      "geolocated":geo_count,"proxies":proxies,"channels":channels,
-      "method_note":"Real MTProxy obfuscated2/FakeTLS handshake + MTProto req_pq_multi/resPQ nonce validation. RTT is checker round-trip time from GitHub runner, not download speed and not from Iranian networks."}
+      "total":len(proxies),"tcp_alive":sum(bool(p.get("tcp_ok")) for p in proxies),
+      "mtproto_alive":sum(bool(p["mtproto_ok"]) for p in proxies),"countries":len({p["country_code"] for p in proxies+web_proxies if p.get("country_code")}),
+      "geolocated":geo_count,"proxies":proxies,"web_total":len(web_proxies),"web_alive":sum(bool(p["web_ok"]) for p in web_proxies),
+      "web_proxies":web_proxies,"channels":channels,
+      "method_note":"MTProto: real obfuscated2/FakeTLS handshake + req_pq_multi/resPQ nonce validation. Web proxies: SOCKS4/5 negotiation and CONNECT to api.telegram.org:443, or HTTP(S) CONNECT. RTT is from GitHub runner, not download speed or Iranian network testing."}
     (OUT/"proxies.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
-    (OUT/"iranian-sites.json").write_text(json.dumps({"generated_at":stamp,"test_location":payload["test_location"],"note":"Direct Runner-to-site checks only; unrelated to MTProto proxy quality.","sites":sites},ensure_ascii=False,indent=2),encoding="utf-8")
-    (OUT/"history.json").write_text(json.dumps({"generated_at":stamp,"retention_days":7,"proxies":hist},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    print(f'Collected {len(proxies)} proxies; real MTProto verified {payload["mtproto_alive"]}; geolocated {geo_count}; sites checked {len(sites)}.')
-    print("Proxy secrets are never written to workflow logs.")
-
-def tcp_check(p):
-    start=time.perf_counter()
-    try:
-        with socket.create_connection((p["server"],p["port"]),timeout=CONFIG["connect_timeout_seconds"]): pass
-        return {"tcp_ok":True,"latency_ms":round((time.perf_counter()-start)*1000)}
-    except (OSError,TimeoutError): return {"tcp_ok":False,"latency_ms":None}
+    (OUT/"iranian-sites.json").write_text(json.dumps({"generated_at":stamp,"test_location":payload["test_location"],"note":"Direct Runner-to-site checks only; unrelated to proxy quality.","sites":sites},ensure_ascii=False,indent=2),encoding="utf-8")
+    (OUT/"history.json").write_text(json.dumps({"generated_at":stamp,"retention_days":7,**history},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    print(f'Collected MTProto {len(proxies)} (verified {payload["mtproto_alive"]}); Web/SOCKS {len(web_proxies)} (verified {payload["web_alive"]}); geolocated {geo_count}; sites {len(sites)}.')
+    print("Proxy credentials are not printed in workflow logs.")
 
 if __name__=="__main__": main()
