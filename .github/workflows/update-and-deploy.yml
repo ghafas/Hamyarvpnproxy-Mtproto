@@ -1,4 +1,4 @@
-name: Update MTProto dashboard
+name: Update MTProto and HTTP SOCKS dashboard
 
 on:
   workflow_dispatch:
