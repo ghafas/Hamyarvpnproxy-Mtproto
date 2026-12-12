@@ -131,7 +131,7 @@ def collect_public_proxy_sources():
     for source in CONFIG.get("proxy_sources",[]):
         name=source["name"]; protocol=source["type"]; url=source["url"]
         try:
-            response=SESSION.get(url,timeout=22); response.raise_for_status()
+            response=SESSION.get(url,timeout=12); response.raise_for_status()
             count=0
             for line in response.text.splitlines():
                 p=parse_public_proxy_line(line,protocol)
@@ -140,7 +140,7 @@ def collect_public_proxy_sources():
                 found.setdefault(key,{**p,"id":key,"sources":[]})
                 if name not in found[key]["sources"]: found[key]["sources"].append(name)
                 count+=1
-                if count>=250: break
+                if count>=100: break
             print(f"[SOURCE] {name}/{protocol}: {count} candidates")
         except (requests.RequestException,ValueError) as exc:
             print(f"[WARN] proxy source {name}/{protocol}: {type(exc).__name__}")
@@ -333,8 +333,9 @@ def main():
         for p,c in zip(proxies,pool.map(verify_mtproto,proxies)): p.update(c)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         for p,c in zip(web_proxies,pool.map(test_web_proxy,web_proxies)): p.update(c)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers,12)) as pool:
-        for p,c in zip(web_proxies,pool.map(measure_download,web_proxies)): p.update(c)
+    speed_candidates=[p for p in web_proxies if p.get("web_ok") and p.get("type") in ("http","https","socks4","socks5")][:50]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers,10)) as pool:
+        for p,c in zip(speed_candidates,pool.map(measure_download,speed_candidates)): p.update(c)
     geo_count=geolocate((proxies,web_proxies))
     history_path=OUT/"history.json"
     try: history=json.loads(history_path.read_text(encoding="utf-8"))
