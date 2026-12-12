@@ -210,6 +210,27 @@ def check_sites():
             out.append({"name":site["name"],"url":site["url"],"ok":False,"status_code":None,"latency_ms":None,"error":type(exc).__name__})
     return out
 
+def write_subscriptions(proxies, web_proxies):
+    """Publish plain-text Telegram import lists; only verified entries are included."""
+    sub_dir=OUT/"sub"; sub_dir.mkdir(parents=True,exist_ok=True)
+    mt=[p for p in proxies if p.get("mtproto_ok") and p.get("server") and p.get("secret")]
+    mt.sort(key=lambda p:(-(p.get("uptime_7d") or 0),p.get("mtproto_rtt_ms") if p.get("mtproto_rtt_ms") is not None else 10**9))
+    mt_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in mt]
+    web=[]
+    for p in web_proxies:
+        if not p.get("web_ok") or not p.get("server") or not p.get("secret"): continue
+        if p.get("type")=="webproxy":
+            web.append("https://t.me/webproxy?server="+quote(p["server"],safe="")+"&secret="+quote(p["secret"],safe=""))
+        elif p.get("source_format")=="telegram_socks":
+            url="https://t.me/socks?server="+quote(p["server"],safe="")+"&port="+str(p["port"])
+            if p.get("username"): url+="&user="+quote(p["username"],safe="")
+            if p.get("password"): url+="&pass="+quote(p["password"],safe="")
+            web.append(url)
+    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"all.txt":mt_links+web,"top.txt":mt_links[:10]}
+    for filename,links in lists.items():
+        (sub_dir/filename).write_text("\\n".join(dict.fromkeys(links))+("\\n" if links else ""),encoding="utf-8")
+    print("Subscription feeds: "+", ".join(f"{name}={len(set(links))}" for name,links in lists.items()))
+
 def main():
     now=datetime.now(timezone.utc); stamp=now.isoformat()
     proxies,web_proxies,channels=collect()
@@ -239,6 +260,7 @@ def main():
     proxies.sort(key=lambda p:(not p["mtproto_ok"],-(p["uptime_7d"]),p["mtproto_rtt_ms"] if p["mtproto_rtt_ms"] is not None else 10**9))
     web_proxies.sort(key=lambda p:(not p["web_ok"],-(p["uptime_7d"]),p["web_rtt_ms"] if p["web_rtt_ms"] is not None else 10**9))
     sites=check_sites()
+    write_subscriptions(proxies,web_proxies)
     payload={"generated_at":stamp,"test_location":"GitHub-hosted runner (region varies; not Iran)",
       "total":len(proxies),"tcp_alive":sum(bool(p.get("tcp_ok")) for p in proxies),
       "mtproto_alive":sum(bool(p["mtproto_ok"]) for p in proxies),"countries":len({p["country_code"] for p in proxies+web_proxies if p.get("country_code")}),
