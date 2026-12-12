@@ -1,0 +1,28 @@
+{
+  "telegram_channels": [
+    "ProxyMTProto",
+    "iRoProxy",
+    "iMTProto",
+    "darkproxy",
+    "Myporoxy",
+    "ProxyDaemi",
+    "TelMTProto",
+    "TProxyRU",
+    "ProxyMTProto_tel"
+  ],
+  "telegram_messages_per_channel": 30,
+  "connect_timeout_seconds": 4,
+  "max_workers": 40,
+  "iranian_sites": [
+    {"name": "بانک ملی", "url": "https://bmi.ir/"},
+    {"name": "بانک ملت", "url": "https://bankmellat.ir/"},
+    {"name": "بانک تجارت", "url": "https://tejaratbank.ir/"},
+    {"name": "بانک صادرات", "url": "https://bsi.ir/"},
+    {"name": "بانک پاسارگاد", "url": "https://bpi.ir/"},
+    {"name": "ایرانسل", "url": "https://irancell.ir/"},
+    {"name": "همراه اول", "url": "https://mci.ir/"},
+    {"name": "مخابرات ایران", "url": "https://tci.ir/"},
+    {"name": "دانلودسنتر سافت۹۸", "url": "https://soft98.ir/"},
+    {"name": "دانلودها", "url": "https://downloadha.com/"}
+  ]
+}
