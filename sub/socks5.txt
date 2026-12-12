@@ -1,3 +1,3 @@
 https://t.me/socks?server=101.42.108.34&port=1080
 https://t.me/socks?server=183.60.148.6&port=20000
-https://t.me/socks?server=111.119.162.248&port=10914
+https://t.me/socks?server=111.119.162.248&port=10962
