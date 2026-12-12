@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the optional Iran-side probe agent on a self-hosted GitHub Actions runner."""
 from __future__ import annotations
-import json, os, time
+import concurrent.futures, json, os, time
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
