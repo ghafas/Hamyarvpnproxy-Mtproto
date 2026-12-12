@@ -13,7 +13,7 @@ CONFIG=json.loads((ROOT/"config.json").read_text(encoding="utf-8"))
 OUT=ROOT/"data"; OUT.mkdir(exist_ok=True)
 SESSION=requests.Session()
 SESSION.headers.update({"User-Agent":"Mozilla/5.0 (compatible; HamyarMTProtoMonitor/4.0)"})
-TG_PATTERN=re.compile(r'(?:tg://(?:proxy|socks)\?[^\s"\'<>]+|https://t\.me/(?:proxy|socks)\?[^\s"\'<>]+)',re.I)
+TG_PATTERN=re.compile(r"""(?:tg://(?:proxy|socks|webproxy)\?[^\s"<>]+|https://t\.me/(?:proxy|socks|webproxy)\?[^\s"<>]+)""",re.I)
 URI_PATTERN=re.compile(r'(?:(?:socks5|socks4|https?)://[^\s"\'<>]+)',re.I)
 
 def clean_url(raw):
@@ -29,6 +29,14 @@ def parse_mtproto(raw):
     if not server or not 1<=port<=65535 or not re.fullmatch(r"[0-9a-fA-F]{32,}",secret or "") or len(secret)%2: return None
     return {"server":server,"port":port,"secret":secret.lower()}
 
+def parse_telegram_webproxy(raw):
+    raw=clean_url(raw)
+    if not raw.startswith(("tg://webproxy?","https://t.me/webproxy?")): return None
+    q=parse_qs(urlparse(raw).query)
+    host=(q.get("server") or q.get("host") or [""])[0].strip()
+    secret=(q.get("secret") or [""])[0].strip()
+    if not host or not re.fullmatch(r"[0-9a-fA-F]{32}|dd[0-9a-fA-F]{32}|ee[0-9a-fA-F]{32,}",secret): return None
+    return {"type":"webproxy","server":host,"port":443,"secret":secret.lower(),"source_format":"telegram_webproxy"}
 def parse_web(raw):
     raw=clean_url(raw)
     if raw.startswith(("tg://socks?","https://t.me/socks?")):
@@ -59,7 +67,14 @@ def collect():
             r=SESSION.get(f"https://t.me/s/{channel}",timeout=18); r.raise_for_status()
             body=r.text
             for raw in TG_PATTERN.findall(body):
-                if "/socks?" in raw or raw.startswith("tg://socks?"):
+                if "/webproxy?" in raw or raw.startswith("tg://webproxy?"):
+                    p=parse_telegram_webproxy(raw)
+                    if p:
+                        k=hashlib.sha256((p["server"].lower()+":"+p["secret"]).encode()).hexdigest()[:20]
+                        web.setdefault(k,{**p,"id":k,"sources":[]})
+                        if channel not in web[k]["sources"]: web[k]["sources"].append(channel)
+                        web_count+=1
+                elif "/socks?" in raw or raw.startswith("tg://socks?"):
                     p=parse_web(raw)
                     if p:
                         k=make_id(p); web.setdefault(k,{**p,"id":k,"sources":[]})
@@ -68,7 +83,7 @@ def collect():
                 else:
                     p=parse_mtproto(raw)
                     if p:
-                        k=hashlib.sha256(f'{p["server"].lower()}:{p["port"]}:{p["secret"]}'.encode()).hexdigest()[:20]
+                        k=hashlib.sha256((p["server"].lower()+":"+str(p["port"])+":"+p["secret"]).encode()).hexdigest()[:20]
                         mt.setdefault(k,{**p,"id":k,"sources":[]})
                         if channel not in mt[k]["sources"]: mt[k]["sources"].append(channel)
                         mt_count+=1
