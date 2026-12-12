@@ -171,6 +171,34 @@ def test_web_proxy(p):
             if s: s.close()
         except Exception: pass
 
+
+def measure_download(p):
+    """Bounded 256 KiB HTTPS download through generic HTTP/SOCKS proxies only."""
+    if p.get("type") not in ("http","https","socks4","socks5"):
+        return {"download_mbps":None,"download_bytes":0,"download_note":"Telegram WEB Proxy is not a generic HTTP tunnel"}
+    scheme=p["type"]
+    auth=""
+    if p.get("username") or p.get("password"):
+        from urllib.parse import quote as q
+        auth=q(p.get("username",""),safe="")+":"+q(p.get("password",""),safe="")+"@"
+    proxy_url=f"{scheme}://{auth}{p['server']}:{p['port']}"
+    proxies={"http":proxy_url,"https":proxy_url}
+    start=time.perf_counter(); total=0
+    try:
+        with SESSION.get("https://speed.cloudflare.com/__down?bytes=262144",proxies=proxies,
+                         timeout=(6,12),stream=True) as response:
+            response.raise_for_status()
+            for chunk in response.iter_content(16384):
+                if not chunk: continue
+                total+=len(chunk)
+                if total>=262144: break
+        elapsed=max(time.perf_counter()-start,0.001)
+        if total<32768: raise OSError("DOWNLOAD_TOO_SMALL")
+        return {"download_mbps":round(total*8/elapsed/1_000_000,2),"download_bytes":total,
+                "download_note":"256 KiB capped HTTPS sample from GitHub runner"}
+    except Exception as exc:
+        return {"download_mbps":None,"download_bytes":total,"download_note":type(exc).__name__}
+
 def resolve_ip(host):
     host=host.split("/",1)[0]
     try: ipaddress.ip_address(host); return host
@@ -226,9 +254,18 @@ def write_subscriptions(proxies, web_proxies):
             if p.get("username"): url+="&user="+quote(p["username"],safe="")
             if p.get("password"): url+="&pass="+quote(p["password"],safe="")
             web.append(url)
-    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"all.txt":mt_links+web,"top.txt":mt_links[:10]}
+    fast=[p for p in mt if p.get("mtproto_rtt_ms") is not None]; fast.sort(key=lambda p:p["mtproto_rtt_ms"])
+    stable=sorted(mt,key=lambda p:(-(p.get("uptime_30d") or 0),p.get("mtproto_rtt_ms") or 10**9))
+    fast_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in fast[:30]]
+    stable_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in stable[:30]]
+    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"all.txt":mt_links+web,"top.txt":mt_links[:10],"fast.txt":fast_links,"stable.txt":stable_links}
+    country_dir=sub_dir/"countries"; country_dir.mkdir(exist_ok=True)
+    for code in sorted({p.get("country_code") for p in mt if p.get("country_code")}):
+        rows=[p for p in mt if p.get("country_code")==code]
+        lists[f"countries/{code.lower()}.txt"]=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in rows]
     for filename,links in lists.items():
-        (sub_dir/filename).write_text("\n".join(dict.fromkeys(links))+("\n" if links else ""),encoding="utf-8")
+        target=sub_dir/filename; target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text("\n".join(dict.fromkeys(links))+("\n" if links else ""),encoding="utf-8")
     print("Subscription feeds: "+", ".join(f"{name}={len(set(links))}" for name,links in lists.items()))
 
 def main():
@@ -241,19 +278,23 @@ def main():
         for p,c in zip(proxies,pool.map(verify_mtproto,proxies)): p.update(c)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         for p,c in zip(web_proxies,pool.map(test_web_proxy,web_proxies)): p.update(c)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers,12)) as pool:
+        for p,c in zip(web_proxies,pool.map(measure_download,web_proxies)): p.update(c)
     geo_count=geolocate((proxies,web_proxies))
     history_path=OUT/"history.json"
     try: history=json.loads(history_path.read_text(encoding="utf-8"))
     except (OSError,ValueError): history={"proxies":{},"web_proxies":{}}
-    cutoff=now-timedelta(days=7)
+    cutoff=now-timedelta(days=30)
     for group_name,group,ok_key,rtt_key in (("proxies",proxies,"mtproto_ok","mtproto_rtt_ms"),("web_proxies",web_proxies,"web_ok","web_rtt_ms")):
         hist=history.setdefault(group_name,{})
         for p in group:
             entry=hist.setdefault(p["id"],{"points":[],"first_seen":stamp})
             points=entry.setdefault("points",[]); points.append({"at":stamp,"ok":bool(p.get(ok_key)),"rtt_ms":p.get(rtt_key)})
             entry["points"]=[x for x in points if datetime.fromisoformat(x["at"])>=cutoff]
-            points=entry["points"]; p["uptime_7d"]=round(sum(1 for x in points if x["ok"])/len(points)*100,1) if points else (100.0 if p.get(ok_key) else 0.0)
-            p["checks_7d"]=len(points); p["first_seen"]=entry["first_seen"]
+            points=entry["points"]; points7=[x for x in points if datetime.fromisoformat(x["at"])>=now-timedelta(days=7)]
+            p["uptime_7d"]=round(sum(1 for x in points7 if x["ok"])/len(points7)*100,1) if points7 else (100.0 if p.get(ok_key) else 0.0)
+            p["uptime_30d"]=round(sum(1 for x in points if x["ok"])/len(points)*100,1) if points else (100.0 if p.get(ok_key) else 0.0)
+            p["checks_7d"]=len(points7); p["checks_30d"]=len(points); p["history_30d"]=[{"at":x["at"],"ok":x["ok"],"rtt_ms":x.get("rtt_ms")} for x in points]; p["first_seen"]=entry["first_seen"]
         for k in list(hist):
             hist[k]["points"]=[x for x in hist[k].get("points",[]) if datetime.fromisoformat(x["at"])>=cutoff]
             if not hist[k]["points"]: del hist[k]
@@ -265,8 +306,8 @@ def main():
       "total":len(proxies),"tcp_alive":sum(bool(p.get("tcp_ok")) for p in proxies),
       "mtproto_alive":sum(bool(p["mtproto_ok"]) for p in proxies),"countries":len({p["country_code"] for p in proxies+web_proxies if p.get("country_code")}),
       "geolocated":geo_count,"proxies":proxies,"web_total":len(web_proxies),"web_alive":sum(bool(p["web_ok"]) for p in web_proxies),
-      "web_proxies":web_proxies,"channels":channels,
-      "method_note":"MTProto: real obfuscated2/FakeTLS handshake + req_pq_multi/resPQ nonce validation. Web proxies: SOCKS4/5 negotiation and CONNECT to api.telegram.org:443, or HTTP(S) CONNECT. RTT is from GitHub runner, not download speed or Iranian network testing."}
+      "web_proxies":web_proxies,"channels":channels,"speed_test_note":"Generic HTTP/SOCKS only; bounded 256 KiB HTTPS sample from GitHub runner. Not a real Iranian-user speed test.",
+      "method_note":"MTProto: real obfuscated2/FakeTLS handshake + req_pq_multi/resPQ nonce validation. Web proxies: SOCKS4/5 negotiation and CONNECT to api.telegram.org:443, or HTTP(S) CONNECT. RTT is from GitHub runner, not Iranian network testing. Download Mbps is a capped 256 KiB HTTPS sample for generic HTTP/SOCKS only; Telegram MTProto and Telegram WEB Proxy do not get a fabricated download-speed score."}
     (OUT/"proxies.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"iranian-sites.json").write_text(json.dumps({"generated_at":stamp,"test_location":payload["test_location"],"note":"Direct Runner-to-site checks only; unrelated to proxy quality.","sites":sites},ensure_ascii=False,indent=2),encoding="utf-8")
     (OUT/"history.json").write_text(json.dumps({"generated_at":stamp,"retention_days":7,**history},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
