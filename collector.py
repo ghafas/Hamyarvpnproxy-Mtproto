@@ -228,7 +228,7 @@ def write_subscriptions(proxies, web_proxies):
             web.append(url)
     lists={"mtproto.txt":mt_links,"webproxy.txt":web,"all.txt":mt_links+web,"top.txt":mt_links[:10]}
     for filename,links in lists.items():
-        (sub_dir/filename).write_text("\\n".join(dict.fromkeys(links))+("\\n" if links else ""),encoding="utf-8")
+        (sub_dir/filename).write_text("\n".join(dict.fromkeys(links))+("\n" if links else ""),encoding="utf-8")
     print("Subscription feeds: "+", ".join(f"{name}={len(set(links))}" for name,links in lists.items()))
 
 def main():
