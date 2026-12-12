@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths-ignore:
       - "data/**"
+      - "sub/**"
   schedule:
     - cron: "3 */6 * * *"
 
