@@ -42,10 +42,6 @@ jobs:
       url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          path: ./site-artifact
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
