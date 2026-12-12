@@ -33,6 +33,18 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Validate source and dashboard JavaScript
+        run: |
+          python -m py_compile collector.py probe_agent.py
+          python -m json.tool config.json >/dev/null
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.S)
+          Path("/tmp/hamyar-dashboard.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/hamyar-dashboard.js
       - name: Collect and test
         run: python collector.py
       - name: Save rolling data and history
