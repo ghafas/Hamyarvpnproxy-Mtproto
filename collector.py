@@ -96,7 +96,55 @@ def collect():
         except requests.RequestException as exc: print(f"[WARN] @{channel}: {type(exc).__name__}")
         stats.append({"channel":channel,"mtproto_found":mt_count,"web_found":web_count})
         time.sleep(.2)
+    for p in collect_public_proxy_sources():
+        web.setdefault(p["id"],p)
     return list(mt.values()),list(web.values()),stats
+
+
+def parse_public_proxy_line(raw, protocol):
+    raw=clean_url(raw.strip())
+    if not raw or raw.startswith(("#","//",";")): return None
+    if "://" in raw:
+        p=parse_web(raw)
+        if p: p["type"]=p["type"].replace("socks5h","socks5")
+        return p
+    # Public feeds commonly use ip:port, user:pass@ip:port, or ip:port:user:pass.
+    auth=""; endpoint=raw
+    if "@" in raw:
+        auth,endpoint=raw.rsplit("@",1)
+    parts=endpoint.rsplit(":",1)
+    if len(parts)!=2: return None
+    host,port_text=parts
+    if not port_text.isdigit(): return None
+    try: port=int(port_text)
+    except ValueError: return None
+    username=password=""
+    if auth:
+        if ":" not in auth: return None
+        username,password=auth.split(":",1)
+    if not host or not 1<=port<=65535 or protocol not in ("http","https","socks4","socks5"): return None
+    return {"type":protocol,"server":host.strip("[]"),"port":port,"username":username,
+            "password":password,"source_format":"public_list"}
+    
+def collect_public_proxy_sources():
+    found={}
+    for source in CONFIG.get("proxy_sources",[]):
+        name=source["name"]; protocol=source["type"]; url=source["url"]
+        try:
+            response=SESSION.get(url,timeout=22); response.raise_for_status()
+            count=0
+            for line in response.text.splitlines():
+                p=parse_public_proxy_line(line,protocol)
+                if not p: continue
+                key=make_id(p)
+                found.setdefault(key,{**p,"id":key,"sources":[]})
+                if name not in found[key]["sources"]: found[key]["sources"].append(name)
+                count+=1
+                if count>=1500: break
+            print(f"[SOURCE] {name}/{protocol}: {count} candidates")
+        except (requests.RequestException,ValueError) as exc:
+            print(f"[WARN] proxy source {name}/{protocol}: {type(exc).__name__}")
+    return list(found.values())
 
 def tcp_check(p):
     start=time.perf_counter()
@@ -244,21 +292,28 @@ def write_subscriptions(proxies, web_proxies):
     mt=[p for p in proxies if p.get("mtproto_ok") and p.get("server") and p.get("secret")]
     mt.sort(key=lambda p:(-(p.get("uptime_7d") or 0),p.get("mtproto_rtt_ms") if p.get("mtproto_rtt_ms") is not None else 10**9))
     mt_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in mt]
-    web=[]
+    web=[]; socks5_links=[]; http_links=[]; socks4_links=[]
     for p in web_proxies:
-        if not p.get("web_ok") or not p.get("server") or not p.get("secret"): continue
-        if p.get("type")=="webproxy":
+        if not p.get("web_ok") or not p.get("server"): continue
+        if p.get("type")=="webproxy" and p.get("secret"):
             web.append("https://t.me/webproxy?server="+quote(p["server"],safe="")+"&secret="+quote(p["secret"],safe=""))
-        elif p.get("source_format")=="telegram_socks":
+        elif p.get("type")=="socks5":
             url="https://t.me/socks?server="+quote(p["server"],safe="")+"&port="+str(p["port"])
             if p.get("username"): url+="&user="+quote(p["username"],safe="")
             if p.get("password"): url+="&pass="+quote(p["password"],safe="")
-            web.append(url)
+            socks5_links.append(url)
+            if p.get("source_format")=="telegram_socks": web.append(url)
+        elif p.get("type") in ("http","https"):
+            auth=quote(p.get("username",""),safe="")+":"+quote(p.get("password",""),safe="@")
+            prefix=auth+"@" if p.get("username") or p.get("password") else ""
+            http_links.append(p["type"]+"://"+prefix+p["server"]+":"+str(p["port"]))
+        elif p.get("type")=="socks4":
+            socks4_links.append("socks4://"+p["server"]+":"+str(p["port"]))
     fast=[p for p in mt if p.get("mtproto_rtt_ms") is not None]; fast.sort(key=lambda p:p["mtproto_rtt_ms"])
     stable=sorted(mt,key=lambda p:(-(p.get("uptime_30d") or 0),p.get("mtproto_rtt_ms") or 10**9))
     fast_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in fast[:30]]
     stable_links=[f'https://t.me/proxy?server={quote(p["server"],safe="")}&port={p["port"]}&secret={quote(p["secret"],safe="")}' for p in stable[:30]]
-    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"all.txt":mt_links+web,"top.txt":mt_links[:10],"fast.txt":fast_links,"stable.txt":stable_links}
+    lists={"mtproto.txt":mt_links,"webproxy.txt":web,"socks5.txt":socks5_links,"http.txt":http_links,"socks4.txt":socks4_links,"all.txt":mt_links+web,"top.txt":mt_links[:10],"fast.txt":fast_links,"stable.txt":stable_links}
     country_dir=sub_dir/"countries"; country_dir.mkdir(exist_ok=True)
     for code in sorted({p.get("country_code") for p in mt if p.get("country_code")}):
         rows=[p for p in mt if p.get("country_code")==code]
