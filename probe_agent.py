@@ -6,11 +6,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 import requests
 from mtproxy_checker import CheckOptions, check_proxy
+from collector import test_web_proxy
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/"data"
 payload=json.loads((DATA/"proxies.json").read_text(encoding="utf-8"))
 sites_cfg=json.loads((ROOT/"config.json").read_text(encoding="utf-8")).get("iranian_sites",[])
-out={"generated_at":datetime.now(timezone.utc).isoformat(),"test_location":os.getenv("HAMYAR_PROBE_NAME","Iran self-hosted runner"),"runner_label":"iran-probe","proxy_checks":[],"sites":[]}
+out={"generated_at":datetime.now(timezone.utc).isoformat(),"test_location":os.getenv("HAMYAR_PROBE_NAME","Iran self-hosted runner"),"runner_label":"iran-probe","proxy_checks":[],"generic_proxy_checks":[],"sites":[]}
 for p in payload.get("proxies",[]):
     if not p.get("server") or not p.get("secret"): continue
     url=f'https://t.me/proxy?server={p["server"]}&port={p["port"]}&secret={p["secret"]}'
@@ -20,6 +21,28 @@ for p in payload.get("proxies",[]):
         out["proxy_checks"].append({"id":p.get("id"),"mtproto_ok":bool(result.ok),"rtt_ms":round((time.perf_counter()-start)*1000,1),"dc":getattr(result,"dc",None),"error":None if result.ok else getattr(result,"error_code","CHECK_FAILED")})
     except Exception as exc:
         out["proxy_checks"].append({"id":p.get("id"),"mtproto_ok":False,"rtt_ms":None,"dc":None,"error":type(exc).__name__})
+# Test public HTTP/SOCKS candidates from the Iran runner using real protocol negotiation
+for proxy in payload.get("web_proxies",[]):
+    if proxy.get("type") not in ("http","https","socks4","socks5"): continue
+    result=test_web_proxy(proxy)
+    out["generic_proxy_checks"].append({"id":proxy.get("id"),"type":proxy.get("type"),
+        "server":proxy.get("server"),"port":proxy.get("port"),"country":proxy.get("country"),
+        "country_code":proxy.get("country_code"),"sources":proxy.get("sources",[]),
+        "web_ok":bool(result.get("web_ok")),"rtt_ms":result.get("web_rtt_ms"),
+        "error":result.get("web_error")})
+# Telegram supports a share link for SOCKS5, not for HTTP or SOCKS4.
+from urllib.parse import quote
+socks5_links=[]
+for item in out["generic_proxy_checks"]:
+    if item["type"]!="socks5" or not item["web_ok"]: continue
+    original=next((x for x in payload.get("web_proxies",[]) if x.get("id")==item["id"]),{})
+    link="https://t.me/socks?server="+quote(item["server"],safe="")+"&port="+str(item["port"])
+    if original.get("username"): link+="&user="+quote(original["username"],safe="")
+    if original.get("password"): link+="&pass="+quote(original["password"],safe="")
+    socks5_links.append(link)
+(ROOT/"sub").mkdir(exist_ok=True)
+(ROOT/"sub"/"socks5-iran.txt").write_text("\n".join(dict.fromkeys(socks5_links))+("\n" if socks5_links else ""),encoding="utf-8")
+
 session=requests.Session()
 session.headers["User-Agent"]="Hamyar-Iran-Probe/1.0"
 for site in sites_cfg:
