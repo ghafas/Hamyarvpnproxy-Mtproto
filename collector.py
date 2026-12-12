@@ -120,7 +120,8 @@ def verify_mtproto(p):
 def test_web_proxy(p):
     start=time.perf_counter(); s=None
     try:
-        s=socket.create_connection((p["server"],p["port"]),timeout=4)
+        connect_host=p["server"].split("/",1)[0] if p["type"]=="webproxy" else p["server"]
+        s=socket.create_connection((connect_host,p["port"]),timeout=4)
         if p["type"]=="webproxy":
             host=p["server"].split("/",1)[0]
             s=ssl.create_default_context().wrap_socket(s,server_hostname=host)
@@ -171,6 +172,7 @@ def test_web_proxy(p):
         except Exception: pass
 
 def resolve_ip(host):
+    host=host.split("/",1)[0]
     try: ipaddress.ip_address(host); return host
     except ValueError: pass
     try: return socket.gethostbyname(host)
