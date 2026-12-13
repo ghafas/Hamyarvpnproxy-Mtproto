@@ -1,10 +1,6 @@
 https://t.me/webproxy?server=vip1.chitoz2.ir&secret=f4cc1743a56287de4dc86879c22b464d
-https://t.me/webproxy?server=jrl.firemedia.digital&secret=ccee2a2fe4ec40f3cd4b2c1eeb063d53
+https://t.me/webproxy?server=webka.zone51.beer&secret=ce4778ac33615ffb83d7326779dd3795
 https://t.me/webproxy?server=ir.solidaritysafaris.com&secret=dd289040d74a78ece8a23e8d36a3d63d70
-https://t.me/webproxy?server=web.surfvpn.app&secret=dd05b342dcb709535a19824bfd67995ed3
 https://t.me/webproxy?server=ir.ronginbari.com&secret=ddf953dcde6d5f1bf3c9ecc76863928a89
-https://t.me/webproxy?server=2.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
-https://t.me/webproxy?server=1.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
-https://t.me/webproxy?server=3.heydu.dns-dynamic.net&secret=fb2f32ba90de084df862f55d5d63966b
-https://t.me/webproxy?server=ir.flq.cl&secret=dd9128c75b8a8aca6d92140b433c5ff86a
 https://t.me/webproxy?server=handmadeisf.ir&secret=7ddae5ef563e37c0c7e23c0b3300f287
+https://t.me/webproxy?server=ir.flq.cl&secret=dd9128c75b8a8aca6d92140b433c5ff86a
