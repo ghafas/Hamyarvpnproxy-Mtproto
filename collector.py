@@ -59,6 +59,34 @@ def make_id(item):
     raw="|".join(str(item.get(k,"")) for k in ("type","server","port","username","password")).lower()
     return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
+def collect_mtproto_sources(mt):
+    """Import public MTProto links from configured plain-text feeds; all entries are re-verified locally."""
+    stats=[]
+    for source in CONFIG.get("mtproto_sources",[]):
+        name=source["name"]; url=source["url"]; count=0
+        try:
+            response=SESSION.get(url,timeout=18); response.raise_for_status()
+            body=response.text[:2_000_000]
+            candidates=TG_PATTERN.findall(body)
+            # Also accept one bare Telegram proxy URL per line after HTML entity cleanup.
+            for line in body.splitlines():
+                line=clean_url(line.strip())
+                if line.startswith(("tg://proxy?","https://t.me/proxy?")):
+                    candidates.append(line)
+            for raw in candidates:
+                p=parse_mtproto(raw)
+                if not p: continue
+                key=hashlib.sha256((p["server"].lower()+":"+str(p["port"])+":"+p["secret"]).encode()).hexdigest()[:20]
+                entry=mt.setdefault(key,{**p,"id":key,"sources":[]})
+                if name not in entry["sources"]: entry["sources"].append(name)
+                count+=1
+            print(f"[MT_SOURCE] {name}: {count} candidates")
+        except (requests.RequestException,ValueError) as exc:
+            print(f"[WARN] MTProto source {name}: {type(exc).__name__}")
+        stats.append({"channel":name,"mtproto_found":count,"web_found":0,"source_type":"github_feed"})
+    return stats
+
+
 def collect():
     mt={}; web={}; stats=[]
     for channel in CONFIG["telegram_channels"]:
@@ -96,6 +124,7 @@ def collect():
         except requests.RequestException as exc: print(f"[WARN] @{channel}: {type(exc).__name__}")
         stats.append({"channel":channel,"mtproto_found":mt_count,"web_found":web_count})
         time.sleep(.2)
+    stats.extend(collect_mtproto_sources(mt))
     for p in collect_public_proxy_sources():
         web.setdefault(p["id"],p)
     return list(mt.values()),list(web.values()),stats
