@@ -106,5 +106,59 @@
       "type": "socks5",
       "url": "https://raw.githubusercontent.com/Dahono-com/free-proxy-list/main/proxies/socks5.txt"
     }
+  ],
+  "mtproto_sources": [
+    {
+      "name": "SoliSpirit verified",
+      "url": "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/verified.txt"
+    },
+    {
+      "name": "SoliSpirit all",
+      "url": "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt"
+    },
+    {
+      "name": "tgmtproxy",
+      "url": "https://raw.githubusercontent.com/tgmtproxy/telegram-mtproto-proxy-list/main/proxies.txt"
+    },
+    {
+      "name": "iwizard working",
+      "url": "https://iwizard7.github.io/MTProxy_list/working.txt"
+    },
+    {
+      "name": "iwizard stable",
+      "url": "https://iwizard7.github.io/MTProxy_list/stable.txt"
+    },
+    {
+      "name": "iwizard best",
+      "url": "https://iwizard7.github.io/MTProxy_list/best.txt"
+    },
+    {
+      "name": "zakky SoliSpirit",
+      "url": "https://raw.githubusercontent.com/SoliSpirit/mtproto/master/all_proxies.txt"
+    },
+    {
+      "name": "zakky whoahaow",
+      "url": "https://raw.githubusercontent.com/whoahaow/rjsxrd/main/source/config/tg_proxies.txt"
+    },
+    {
+      "name": "zakky kort0881",
+      "url": "https://raw.githubusercontent.com/kort0881/telegram-proxy-collector/main/verified/proxy_links_tme_clean.txt"
+    },
+    {
+      "name": "zakky ALIILAPRO",
+      "url": "https://raw.githubusercontent.com/ALIILAPRO/MTProtoProxy/main/mtproto.txt"
+    },
+    {
+      "name": "zakky Surfboard",
+      "url": "https://raw.githubusercontent.com/Surfboardv2ray/TGProto/main/proxies.txt"
+    },
+    {
+      "name": "zakky V2RAYCONFIGSPOOL",
+      "url": "https://raw.githubusercontent.com/V2RAYCONFIGSPOOL/TELEGRAM_PROXY_SUB/main/telegram_proxy_no5.txt"
+    },
+    {
+      "name": "zakky pengvench",
+      "url": "https://raw.githubusercontent.com/pengvench/MTProxyAutoSwitch/main/list/all_list.txt"
+    }
   ]
 }
