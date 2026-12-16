@@ -1,4 +1,3 @@
 https://t.me/webproxy?server=proxy.mutevpn.shop&secret=dd299f454ae18e70e6c726283da5118d6d
-https://t.me/webproxy?server=ir.nexiapy.com&secret=dd22145b975114404ccc9f019ed03b7404
+https://t.me/webproxy?server=ir-online.strangled.net&secret=ddb5632584b493d5859980efc04866e7b4
 https://t.me/webproxy?server=mci.azadchecan.ir&secret=a7f29c61e4b83d0529c71fa68b3d0e42
-https://t.me/webproxy?server=ir.ronginbari.com&secret=ddf953dcde6d5f1bf3c9ecc76863928a89
