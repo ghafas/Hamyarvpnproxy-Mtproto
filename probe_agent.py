@@ -21,7 +21,8 @@ for p in payload.get("proxies",[]):
         out["proxy_checks"].append({"id":p.get("id"),"mtproto_ok":bool(result.ok),"rtt_ms":round((time.perf_counter()-start)*1000,1),"dc":getattr(result,"dc",None),"error":None if result.ok else getattr(result,"error_code","CHECK_FAILED")})
     except Exception as exc:
         out["proxy_checks"].append({"id":p.get("id"),"mtproto_ok":False,"rtt_ms":None,"dc":None,"error":type(exc).__name__})
-# Test public HTTP/SOCKS candidates from the Iran runner using real protocol negotiation
+# Test public HTTP/SOCKS candidates from Iran using real protocol negotiation.
+# MTProto is Telegram-specific and cannot be used as a general HTTP tunnel to bank websites.
 generic_candidates=[x for x in payload.get("web_proxies",[]) if x.get("type") in ("http","https","socks4","socks5")]
 def iran_check(proxy):
     return proxy,test_web_proxy(proxy)
@@ -32,6 +33,42 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=30) as pool:
             "country_code":proxy.get("country_code"),"sources":proxy.get("sources",[]),
             "web_ok":bool(result.get("web_ok")),"rtt_ms":result.get("web_rtt_ms"),
             "error":result.get("web_error")})
+
+# Also verify access to selected Iranian public websites THROUGH each generic HTTP/SOCKS proxy.
+# Limit the batch to 60 candidates to keep the regional run bounded.
+site_candidates=generic_candidates[:60]
+def site_proxy_url(proxy):
+    from urllib.parse import quote
+    scheme="socks5h" if proxy["type"]=="socks5" else ("socks4a" if proxy["type"]=="socks4" else proxy["type"])
+    auth=""
+    if proxy.get("username") or proxy.get("password"):
+        auth=quote(proxy.get("username",""),safe="")+":"+quote(proxy.get("password",""),safe="")+"@"
+    return f"{scheme}://{auth}{proxy['server']}:{proxy['port']}"
+
+def check_site_through_proxy(args):
+    proxy,site=args
+    proxy_url=site_proxy_url(proxy)
+    start=time.perf_counter()
+    try:
+        with requests.get(site["url"],proxies={"http":proxy_url,"https":proxy_url},
+                          headers={"User-Agent":"Hamyar-Iran-Probe/1.0"},
+                          timeout=(4,6),allow_redirects=True,stream=True) as response:
+            status=response.status_code
+            return proxy.get("id"),site["name"],status<500,status,round((time.perf_counter()-start)*1000,1),None
+    except Exception as exc:
+        return proxy.get("id"),site["name"],False,None,None,type(exc).__name__
+
+site_results={}
+tasks=[(proxy,site) for proxy in site_candidates for site in sites_cfg]
+with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
+    for pid,name,ok,status,latency,error in pool.map(check_site_through_proxy,tasks):
+        site_results.setdefault(pid,[]).append({"name":name,"ok":ok,"status_code":status,
+                                                 "latency_ms":latency,"error":error})
+for item in out["generic_proxy_checks"]:
+    checks=site_results.get(item["id"],[])
+    item["iranian_site_checks"]=checks
+    item["iranian_sites_ok"]=sum(1 for x in checks if x["ok"])
+    item["iranian_sites_total"]=len(checks)
 # Telegram supports a share link for SOCKS5, not for HTTP or SOCKS4.
 from urllib.parse import quote
 socks5_links=[]
