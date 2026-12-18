@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:21:43.624972+00:00",
+  "generated_at": "2026-12-18T12:08:39.213949+00:00",
   "test_location": "GitHub-hosted runner (region varies; not Iran)",
   "note": "Direct Runner-to-site checks only; unrelated to proxy quality.",
   "sites": [
@@ -40,21 +40,21 @@
       "url": "https://bpi.ir/",
       "ok": true,
       "status_code": 200,
-      "latency_ms": 1050
+      "latency_ms": 931
     },
     {
       "name": "ایرانسل",
       "url": "https://irancell.ir/",
       "ok": true,
       "status_code": 200,
-      "latency_ms": 1695
+      "latency_ms": 1392
     },
     {
       "name": "همراه اول",
       "url": "https://mci.ir/",
       "ok": true,
       "status_code": 200,
-      "latency_ms": 1775
+      "latency_ms": 1725
     },
     {
       "name": "مخابرات ایران",
@@ -69,14 +69,14 @@
       "url": "https://soft98.ir/",
       "ok": true,
       "status_code": 200,
-      "latency_ms": 3144
+      "latency_ms": 1543
     },
     {
       "name": "دانلودها",
       "url": "https://downloadha.com/",
       "ok": true,
       "status_code": 200,
-      "latency_ms": 2322
+      "latency_ms": 3873
     }
   ]
 }
