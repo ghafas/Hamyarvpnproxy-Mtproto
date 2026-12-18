@@ -1,5 +1,3 @@
 https://t.me/proxy?server=72.14.155.147&port=443&secret=d728c6fa0cbe346de6e350fe3979c2bd
-https://t.me/proxy?server=proxy.irmnets.com&port=4366&secret=dd79e344818749bd7ac519130220c25d09
 https://t.me/proxy?server=torobchesho.co.uk.&port=443&secret=ee5f7ce28a2c4816c6c923dfd4d5630e01746f726f6263686573686f2e636f2e756b
 https://t.me/proxy?server=torobchesho.co.uk&port=443&secret=ee5f7ce28a2c4816c6c923dfd4d5630e01746f726f6263686573686f2e636f2e756b
-https://t.me/proxy?server=too.goalir.co.uk&port=2096&secret=320b09c1b61e89de86b21ecdb21b3935dbecd8769bb21e4db1bb21b3df414874874811d21d20414874814810520521c6e38ebaf7dd34d35d75d75d75
