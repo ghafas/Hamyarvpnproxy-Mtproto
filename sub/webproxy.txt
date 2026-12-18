@@ -1,3 +1,4 @@
 https://t.me/webproxy?server=wave.suslik-cloud.com&secret=dd72a2c47b19adfed97c95bc4fdd38b83f
-https://t.me/webproxy?server=ir.icecube.cl&secret=dd197136a7e28c19e32db508aefb9fde73
+https://t.me/webproxy?server=web.totallynotx.com&secret=dd5e4bea9560dfd0b993a77cc6b17dba98
+https://t.me/webproxy?server=ir.tram-gallery.ru&secret=dd177149df6179f896015a9031ca7bf24d
 https://t.me/webproxy?server=mci.azadchecan.ir&secret=a7f29c61e4b83d0529c71fa68b3d0e42
