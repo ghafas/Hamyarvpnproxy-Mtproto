@@ -1,3 +1,3 @@
-https://t.me/proxy?server=www.bookmarksman.ir&port=44300&secret=88e462779949db7ec888130660c40c77
-https://t.me/proxy?server=cloudflare.com.net.rotinwest.com&port=44300&secret=10400103324995b07c030386e886e7f1
-https://t.me/proxy?server=n391810.tidalcache.com&port=443&secret=ee5c89ab20266ce759f96a0745b63d7cdf656467652e746964616c63616368652e636f6d
+https://t.me/proxy?server=web.eldoradou.living&port=443&secret=10400103324995b07c030386e886e7f1
+https://t.me/proxy?server=cover.hono.mrdatac.ir&port=443&secret=1690010222018701fc030386e36c4bdd
+https://t.me/proxy?server=msn.hono.mrdatac.ir&port=443&secret=1690010222018701fc030386e36c4bdd

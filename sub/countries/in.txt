@@ -1,1 +1,1 @@
-https://t.me/proxy?server=shared2.ddproxy.xyz&port=443&secret=eedddddddddddddddddddddddddddddddd6d2e6265626f6f2e7275
+https://t.me/proxy?server=27.124.29.201&port=33306&secret=dd01cdd354110000000000000000415251
