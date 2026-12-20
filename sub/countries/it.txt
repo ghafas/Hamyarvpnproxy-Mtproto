@@ -1,2 +1,3 @@
-https://t.me/proxy?server=n78dcf0.tidalcache.com&port=443&secret=ee5c89ab20266ce759f96a0745b63d7cdf656467652e746964616c63616368652e636f6d
+https://t.me/proxy?server=1.1.1.1.forwarding-co.site&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=book.web.eldoradou.living&port=443&secret=10400103324995b07c030386e886e7f1
 https://t.me/proxy?server=n391810.tidalcache.com&port=443&secret=ee5c89ab20266ce759f96a0745b63d7cdf656467652e746964616c63616368652e636f6d
