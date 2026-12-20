@@ -1,3 +1,2 @@
-https://t.me/webproxy?server=ir-ir.nis3.ro&secret=ddbc7a4294965352b317357f5858fbd760
-https://t.me/webproxy?server=handmadeisf.ir&secret=7ddae5ef563e37c0c7e23c0b3300f287
+https://t.me/webproxy?server=ir.icecube.cl&secret=dd197136a7e28c19e32db508aefb9fde73
 https://t.me/webproxy?server=mci.azadchecan.ir&secret=a7f29c61e4b83d0529c71fa68b3d0e42
