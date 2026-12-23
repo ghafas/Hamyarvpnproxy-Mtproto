@@ -1,10 +1,10 @@
 https://t.me/proxy?server=144.202.7.234&port=443&secret=dd34efeb2189f8403594e86d7eb740813c
+https://t.me/proxy?server=217.28.130.54&port=8443&secret=ee5d7ca45e8a114f2ab9a5322eb65027e87777772e74616f7374616e642e636f6d
+https://t.me/proxy?server=72.14.155.147&port=443&secret=d728c6fa0cbe346de6e350fe3979c2bd
 https://t.me/proxy?server=3.144.37.1&port=7891&secret=ddf8f3b96d9f797eb13cd9896becd8d28a
 https://t.me/proxy?server=50.116.37.226&port=4366&secret=dd79e344818749bd7ac519130220c25d09
-https://t.me/proxy?server=72.14.155.147&port=443&secret=d728c6fa0cbe346de6e350fe3979c2bd
-https://t.me/proxy?server=217.28.130.54&port=8443&secret=ee5d7ca45e8a114f2ab9a5322eb65027e87777772e74616f7374616e642e636f6d
-https://t.me/proxy?server=207.244.252.171&port=443&secret=fe8dcd3f3c21acbd2d4446e2d18ee952
-https://t.me/proxy?server=172.65.172.190&port=8443&secret=79e344818749bd7ac519130220c25d09
-https://t.me/proxy?server=us-ohio-aws.matialz.xyz&port=443&secret=eeb6f54361d01784907499436b4061df1c7777772e676f6f676c652e636f6d
 https://t.me/proxy?server=torobchesho.co.uk&port=443&secret=ee5f7ce28a2c4816c6c923dfd4d5630e01746f726f6263686573686f2e636f2e756b
-https://t.me/proxy?server=194.29.79.63&port=8880&secret=00000000000000000000000000000000
+https://t.me/proxy?server=66.63.162.192&port=9443&secret=eeaf476670f9161514e051899e390297aa7777772e636c6f7564666c6172652e636f6d
+https://t.me/proxy?server=us-ohio-aws.matialz.xyz&port=443&secret=eeb6f54361d01784907499436b4061df1c7777772e676f6f676c652e636f6d
+https://t.me/proxy?server=172.65.172.190&port=8443&secret=79e344818749bd7ac519130220c25d09
+https://t.me/proxy?server=194.29.79.25&port=8443&secret=dde7101eab1364a6c47d696a7c6f9c08d6
