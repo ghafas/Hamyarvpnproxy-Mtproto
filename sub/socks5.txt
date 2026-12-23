@@ -1,9 +1,9 @@
-https://t.me/socks?server=43.135.145.201&port=10808
 https://t.me/socks?server=198.46.249.70&port=1080
-https://t.me/socks?server=178.214.33.249&port=10808
-https://t.me/socks?server=170.168.15.43&port=10808
-https://t.me/socks?server=104.36.66.80&port=40000
-https://t.me/socks?server=113.250.190.81&port=55846
-https://t.me/socks?server=171.253.88.221&port=1080
-https://t.me/socks?server=149.88.72.174&port=5555
-https://t.me/socks?server=113.255.106.159&port=1080
+https://t.me/socks?server=82.152.132.48&port=40000
+https://t.me/socks?server=168.107.53.135&port=40000
+https://t.me/socks?server=124.16.111.145&port=10090
+https://t.me/socks?server=117.5.241.93&port=5001
+https://t.me/socks?server=171.253.88.221&port=1088
+https://t.me/socks?server=45.61.188.134&port=44499
+https://t.me/socks?server=46.232.249.209&port=40001
+https://t.me/socks?server=111.119.162.248&port=10920
