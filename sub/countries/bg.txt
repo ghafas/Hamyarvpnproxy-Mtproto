@@ -1,1 +1,12 @@
-https://t.me/proxy?server=violetaspen24.kozow.com&port=8443&secret=dd10f459ef33bc435b640b639bada97438
+https://t.me/proxy?server=dpi.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=server63.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=server2.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=server2.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=www.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=www.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=server3.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=web.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=web.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=proxy-daemi-s1.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=server83.esantion.info&port=2020&secret=00000000000000000000000000000000
+https://t.me/proxy?server=api.esantion.info&port=443&secret=00000000000000000000000000000000

@@ -1,5 +1,6 @@
-https://t.me/socks?server=82.152.132.48&port=40000
-https://t.me/socks?server=103.81.70.71&port=1080
-https://t.me/socks?server=45.61.188.134&port=44499
-https://t.me/socks?server=31.41.228.112&port=2080
-https://t.me/socks?server=43.130.38.45&port=51029
+https://t.me/socks?server=43.135.145.201&port=10808
+https://t.me/socks?server=216.144.231.167&port=10808
+https://t.me/socks?server=82.152.132.170&port=40000
+https://t.me/socks?server=170.168.4.17&port=10808
+https://t.me/socks?server=170.168.4.66&port=10808
+https://t.me/socks?server=85.143.71.188&port=10808
