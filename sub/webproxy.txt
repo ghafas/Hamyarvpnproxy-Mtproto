@@ -1,5 +1,2 @@
 https://t.me/webproxy?server=star.iro-plus.co.uk&secret=08baab217261b7a56227cf1c8a9f0e0f
-https://t.me/webproxy?server=ir.decennia.hk&secret=dd50c6fac1c6277957e43ae40677313f3b
-https://t.me/webproxy?server=ir.flq.cl&secret=dd9128c75b8a8aca6d92140b433c5ff86a
-https://t.me/webproxy?server=perspectiveboard.sbs&secret=dd4566a1bdd10d991083ecefb33b56ced4
 https://t.me/webproxy?server=mci.azadchecan.ir&secret=a7f29c61e4b83d0529c71fa68b3d0e42
