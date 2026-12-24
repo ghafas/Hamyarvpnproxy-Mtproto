@@ -40,6 +40,23 @@ button{border-radius:13px}input,select{border-radius:14px}.tabs{gap:5px}.tab{fon
 .proxy-list.compact .proxy-actions button{padding:8px 6px;border-radius:12px}
 .proxy-list.compact .meta{line-height:1.7}
 @media(max-width:520px){.proxy-list.compact .proxy{padding:13px}.proxy-list.compact .proxy-actions{grid-template-columns:minmax(0,1.45fr) repeat(3,minmax(0,1fr));gap:5px}.proxy-list.compact .proxy-actions button,.proxy-list.compact .proxy-actions a{font-size:10px;padding:8px 4px}}
+
+/* Light theme contrast fixes: keep every component readable in both themes */
+[data-theme="light"] body{background:radial-gradient(ellipse at 85% -10%,#dceef4,transparent 38%),var(--bg);color:var(--txt)}
+[data-theme="light"] .hero{background:linear-gradient(115deg,#e5f4f4 0%,#fff 68%,#eaf1fb 100%);border-color:var(--line)}
+[data-theme="light"] .proxy{background:linear-gradient(115deg,#fff 0%,#f5f9fc 55%,#edf3f9 100%);border-color:var(--line);box-shadow:var(--shadow)}
+[data-theme="light"] .proxy .server{color:var(--txt)}
+[data-theme="light"] .proxy .meta,[data-theme="light"] .proxy .small{color:var(--muted)}
+[data-theme="light"] .qr-actions button,[data-theme="light"] .qr-actions label{background:var(--panel2);color:var(--txt);border-color:var(--line)}
+[data-theme="light"] .qr-value{background:#fff;color:var(--txt);border-color:var(--line)}
+[data-theme="light"] .qr-modal{background:#18263899}
+[data-theme="light"] .qr-box{background:var(--panel);color:var(--txt)}
+[data-theme="light"] .sub-feed{background:var(--panel2);color:var(--txt)}
+[data-theme="light"] .tab{color:var(--muted)}
+[data-theme="light"] .tab.active{color:var(--accent);background:#07856612;border-bottom-color:var(--accent)}
+[data-theme="light"] button.primary{color:#fff}
+[data-theme="light"] .notice{background:#fff8e8;color:#805900;border-color:#e8d39b}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>همیار MTProto</h1><div class="sub">مرکز هوشمند پایش پراکسی تلگرام · مستقل از V2Ray</div></div></div><div class="actions"><button id="theme" class="ghost">☀️ / 🌙 پوسته</button><button id="refresh">↻ تازه‌سازی</button></div></header>
