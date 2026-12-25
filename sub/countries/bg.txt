@@ -1,12 +1,1 @@
-https://t.me/proxy?server=dpi.esantion.info&port=443&secret=00000000000000000000000000000000
-https://t.me/proxy?server=server63.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=server2.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=server2.esantion.info&port=443&secret=00000000000000000000000000000000
-https://t.me/proxy?server=www.esantion.info&port=443&secret=00000000000000000000000000000000
-https://t.me/proxy?server=www.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=server3.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=web.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=web.esantion.info&port=443&secret=00000000000000000000000000000000
-https://t.me/proxy?server=proxy-daemi-s1.esantion.info&port=443&secret=00000000000000000000000000000000
-https://t.me/proxy?server=server83.esantion.info&port=2020&secret=00000000000000000000000000000000
-https://t.me/proxy?server=api.esantion.info&port=443&secret=00000000000000000000000000000000
+https://t.me/proxy?server=88.80.148.9&port=443&secret=18547e4beda2985ae56f04779f77049f

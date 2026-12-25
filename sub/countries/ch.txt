@@ -1,1 +1,1 @@
-https://t.me/proxy?server=46.19.141.252&port=443&secret=ddee8ef83bae32c2518ee1e5168210ad9b
+https://t.me/proxy?server=mtproto.online&port=443&secret=ee139e0ee36150c1ea3bf299796586b5457777772e7674622e7275
