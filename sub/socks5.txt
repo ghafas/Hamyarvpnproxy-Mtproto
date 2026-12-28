@@ -1,3 +1,3 @@
 https://t.me/socks?server=45.61.188.134&port=44499
-https://t.me/socks?server=82.152.132.17&port=40000
+https://t.me/socks?server=202.112.47.29&port=7890
 https://t.me/socks?server=82.152.132.48&port=40000
