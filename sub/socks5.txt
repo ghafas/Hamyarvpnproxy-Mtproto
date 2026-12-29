@@ -1,3 +1,8 @@
+https://t.me/socks?server=145.220.227.14&port=3128
+https://t.me/socks?server=145.220.227.23&port=1080
+https://t.me/socks?server=145.220.227.38&port=1080
+https://t.me/socks?server=170.168.4.17&port=10808
 https://t.me/socks?server=45.61.188.134&port=44499
 https://t.me/socks?server=82.152.132.17&port=40000
-https://t.me/socks?server=113.255.106.159&port=1080
+https://t.me/socks?server=82.152.132.48&port=40000
+https://t.me/socks?server=82.152.132.170&port=40000
