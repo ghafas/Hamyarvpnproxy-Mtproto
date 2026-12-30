@@ -1,8 +1,4 @@
-https://t.me/proxy?server=89.22.238.176&port=443&secret=dd5b0c39b910b34d85004e39e29d7399b7
-https://t.me/proxy?server=5.178.109.194&port=30525&secret=dd2f92dff68b1c2c6bcf50268137165166
-https://t.me/proxy?server=144.31.235.196&port=443&secret=ebc827d6fc89b9506f04abbccc4a027e
-https://t.me/proxy?server=16.170.221.209&port=22&secret=ee1ff64c1af2531c83f8a953d737910b3e6b68616d656e65692e6972
-https://t.me/proxy?server=16.171.102.150&port=443&secret=eebdb28fc1d05c1f69cc156e6be75412797777772e77696b6970656469612e6f7267
 https://t.me/proxy?server=89.127.201.206&port=443&secret=ee02ad2cb059cc54486e3499efc3170e2c7777772e617669746f2e7275
+https://t.me/proxy?server=16.170.221.209&port=22&secret=ee1ff64c1af2531c83f8a953d737910b3e6b68616d656e65692e6972
 https://t.me/proxy?server=mt-sw.alex-photo-notes.pl&port=443&secret=eeee677bf5d2356b3744e1208cc35d70887777772e676f6f676c652e636f6d
 https://t.me/proxy?server=rkn.ooguy.com&port=8443&secret=ee9d2c763d0031146a26d8f2eb01844a7366622e6662696e666f2e7275
