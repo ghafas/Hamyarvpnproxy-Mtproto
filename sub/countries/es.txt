@@ -1,4 +1,2 @@
 https://t.me/proxy?server=yastatic.co.uk&port=443&secret=ee4d529b445ca1cfa716b340ef99877570727a796d68702e79617374617469632e6e6574
-https://t.me/proxy?server=developer.iaubpanel.info&port=8443&secret=1603010200010001fc030386e24c3add
-https://t.me/proxy?server=daemi.iaubpanel.info&port=8443&secret=1603010200010001fc030386e24c3add
-https://t.me/proxy?server=lookatbase.iaubpanel.info&port=8443&secret=1603010200010001fc030386e24c3add
+https://t.me/proxy?server=baroz.iaubpanel.info&port=8443&secret=1603010200010001fc030386e24c3add
