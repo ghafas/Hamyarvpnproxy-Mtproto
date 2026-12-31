@@ -1,1 +1,1 @@
-https://t.me/proxy?server=212.24.100.75&port=8080&secret=847e320cf906b3a05b170812d38948a1
+https://t.me/proxy?server=free.user.bizsprocket.com&port=443&secret=ee862a678d40377cde49c74c1a63e8ede6667265652e757365722e62697a7370726f636b65742e636f6d
