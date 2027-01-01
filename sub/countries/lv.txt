@@ -1,1 +1,1 @@
-https://t.me/proxy?server=bo.lock1.app&port=443&secret=eec1aebaaa77ae20912ecb4a4ff72adc6f706574726f766963682e7275
+https://t.me/proxy?server=31.57.61.91&port=8888&secret=ee0b1fb28a9b9cb58990de0dc47489a8217777772e636c6f7564666c6172652e636f6d
