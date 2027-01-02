@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T23:20:28.397859+00:00",
+  "generated_at": "2027-01-02T05:12:15.213973+00:00",
   "test_location": "GitHub-hosted runner (region varies; not Iran)",
   "note": "Direct Runner-to-site checks only; unrelated to proxy quality.",
   "sites": [
@@ -25,7 +25,7 @@
       "ok": false,
       "status_code": null,
       "latency_ms": null,
-      "error": "ConnectionError"
+      "error": "ConnectTimeout"
     },
     {
       "name": "بانک صادرات",
@@ -39,15 +39,16 @@
       "name": "بانک پاسارگاد",
       "url": "https://bpi.ir/",
       "ok": true,
-      "status_code": 200,
-      "latency_ms": 1545
+      "status_code": 403,
+      "latency_ms": 2872
     },
     {
       "name": "ایرانسل",
       "url": "https://irancell.ir/",
-      "ok": true,
-      "status_code": 200,
-      "latency_ms": 1773
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
     },
     {
       "name": "همراه اول",
@@ -68,16 +69,18 @@
     {
       "name": "دانلودسنتر سافت۹۸",
       "url": "https://soft98.ir/",
-      "ok": true,
-      "status_code": 200,
-      "latency_ms": 1280
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
     },
     {
       "name": "دانلودها",
       "url": "https://downloadha.com/",
-      "ok": true,
-      "status_code": 200,
-      "latency_ms": 1766
+      "ok": false,
+      "status_code": null,
+      "latency_ms": null,
+      "error": "ConnectTimeout"
     }
   ]
 }
