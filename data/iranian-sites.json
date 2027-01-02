@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T05:12:15.213973+00:00",
+  "generated_at": "2027-01-02T13:11:39.799081+00:00",
   "test_location": "GitHub-hosted runner (region varies; not Iran)",
   "note": "Direct Runner-to-site checks only; unrelated to proxy quality.",
   "sites": [
@@ -40,7 +40,7 @@
       "url": "https://bpi.ir/",
       "ok": true,
       "status_code": 403,
-      "latency_ms": 2872
+      "latency_ms": 593
     },
     {
       "name": "ایرانسل",

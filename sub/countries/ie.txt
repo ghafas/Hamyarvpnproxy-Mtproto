@@ -1,1 +1,1 @@
-https://t.me/proxy?server=18.203.83.89&port=49006&secret=ee71930045b72061b0f735dd53cffa23637777772e706c61792e676f6f676c652e636f6d
+https://t.me/proxy?server=212.80.221.47&port=8443&secret=dd0fd8547224e8bd0ee949c4f9a39009dc

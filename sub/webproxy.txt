@@ -1,7 +1,6 @@
-https://t.me/webproxy?server=roz.goleroz.co.uk&secret=ddcd8daab91cd9cd4d5a65e12a96a864f6
 https://t.me/webproxy?server=lale.golebanafshe.co.uk&secret=dd4209f1175ead7519cd6128668cceadd2
 https://t.me/webproxy?server=yas.goleyasaman.co.uk&secret=ddb3cffe2f7cd93b6b4014e6049c387666
+https://t.me/webproxy?server=roz.goleroz.co.uk&secret=ddcd8daab91cd9cd4d5a65e12a96a864f6
 https://t.me/webproxy?server=gol.goledavoodi.co.uk&secret=ddf2e066a2ae3359c9e42bea7e771c1ada
-https://t.me/webproxy?server=marti-ous.info&secret=dd6572935ad53418530cec0ea22386e8d4
-https://t.me/webproxy?server=cdn3.628394157.xyz&secret=dd3a9d1b4abe1ebeb40d46a7a6da83de07
 https://t.me/webproxy?server=cdn2.628394157.xyz&secret=dd218605974cc3d978b02be214b3bd689a
+https://t.me/webproxy?server=cdn3.628394157.xyz&secret=dd3a9d1b4abe1ebeb40d46a7a6da83de07

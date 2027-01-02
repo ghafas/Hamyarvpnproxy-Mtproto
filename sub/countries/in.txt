@@ -1,2 +1,1 @@
 https://t.me/proxy?server=tg.telechatgram.in&port=8443&secret=ee93347c71bba50740c51ae7052ed6b9e3636c6f7564666c6172652e636f6d
-https://t.me/proxy?server=27.124.29.201&port=33306&secret=dd01cdd354110000000000000000415251
